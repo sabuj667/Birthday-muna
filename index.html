@@ -1,0 +1,154 @@
+<!doctype html>
+
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Happy Birthday MUNA — 18 September</title>
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/TextPlugin.min.js"></script>
+  <style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%;width:100%;overflow:hidden;font-family:'Poppins',sans-serif;background:#0f0412}
+    .background{position:fixed;inset:0;background:linear-gradient(135deg,#1a0a2e 0%,#3a0a4e 50%,#5a0a66 100%);z-index:-3}
+    canvas{position:fixed;inset:0;display:block}
+    #starCanvas{z-index:-2}
+    #fireworksCanvas{z-index:0}
+    #petalsCanvas{z-index:1;pointer-events:none}.container{position:relative;height:100vh;width:100%;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;color:#fff}
+h1.birthday-text{font-family:'Dancing Script',cursive;color:#fff;text-shadow:0 0 20px rgba(255,123,172,0.3);font-size:clamp(2rem,8vw,6rem);letter-spacing:1px}
+.sub{font-size:1.05rem;max-width:760px;margin-top:10px;opacity:0.95}
+.meta{margin-top:12px;font-weight:500;color:#ffd6ea}
+
+.controls{position:fixed;bottom:6%;left:50%;transform:translateX(-50%);display:flex;gap:14px;z-index:6}
+.btn{padding:12px 26px;border-radius:999px;border:none;cursor:pointer;font-weight:600;letter-spacing:1px;background:linear-gradient(45deg,#ff3e8d,#ff2d69);color:#fff;box-shadow:0 8px 30px rgba(255,45,105,0.25)}
+.btn.secondary{background:linear-gradient(45deg,#6b4cff,#7ad1ff)}
+
+.hearts{position:absolute;inset:0;pointer-events:none;z-index:3}
+.heart{position:absolute;width:34px;height:34px;opacity:0;transform:scale(0)}
+
+/* Cake page */
+.page{position:fixed;inset:0;background:linear-gradient(180deg,#21031a,#4b0830);display:flex;align-items:center;justify-content:center;flex-direction:column;color:#fff;padding:30px;z-index:7;transform:translateY(110%);transition:transform .7s cubic-bezier(.22,.9,.29,1)}
+.page.show{transform:translateY(0)}
+.cake{width:320px;max-width:80%;padding:26px;border-radius:22px;background:linear-gradient(180deg,#fff,#ffdfe9);box-shadow:0 20px 60px rgba(0,0,0,0.4);text-align:center}
+.cake .candles{display:flex;gap:12px;justify-content:center;margin-bottom:12px}
+.candle{width:10px;height:40px;background:#fff;border-radius:6px;position:relative}
+.flame{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:12px;height:18px;border-radius:50%;filter:blur(0.4px)}
+.cake h2{font-family:'Dancing Script',cursive;color:#b0166b;font-size:2.1rem;margin:8px 0}
+.cake p{color:#6b2a4a;margin-bottom:10px}
+.blow{margin-top:14px}
+
+@media(max-width:480px){.sub{font-size:.95rem}}
+
+  </style>
+</head>
+<body>
+  <div class="background"></div>
+  <canvas id="starCanvas"></canvas>
+  <canvas id="fireworksCanvas"></canvas>
+  <canvas id="petalsCanvas"></canvas>  <div class="hearts" id="hearts"></div>  <div class="container" id="main">
+    <h1 class="birthday-text" id="title">Happy Birthday, MUNA</h1>
+    <div class="meta">18 September</div>
+    <p class="sub">Every moment with you is a celebration — today we celebrate you. Wishing you joy, love, and a year filled with beautiful surprises.</p>
+  </div>  <div class="controls">
+    <button class="btn" id="celebrate">Celebrate Our Love</button>
+    <button class="btn secondary" id="cakeBtn">Cake cutting</button>
+  </div>  <div class="page" id="cakePage" aria-hidden="true">
+    <div class="cake" role="region" aria-label="Cake">
+      <div class="candles" id="candles">
+        <div class="candle"><div class="flame" style="background:radial-gradient(circle at 30% 30%, #fff 0%, #ffd54d 25%, #ff6b6b 60%);opacity:1"></div></div>
+        <div class="candle"><div class="flame" style="background:radial-gradient(circle at 30% 30%, #fff 0%, #ffd54d 25%, #ff6b6b 60%);opacity:1"></div></div>
+        <div class="candle"><div class="flame" style="background:radial-gradient(circle at 30% 30%, #fff 0%, #ffd54d 25%, #ff6b6b 60%);opacity:1"></div></div>
+      </div>
+      <h2>Happy Birthday, MUNA</h2>
+      <p>Make a wish and blow the candles — 18 September</p>
+      <div class="blow">
+        <button class="btn" id="blowBtn">Blow Candles</button>
+        <button class="btn secondary" id="backBtn">Back</button>
+      </div>
+    </div>
+  </div>  <script>
+    // --- Setup canvases ---
+    const starCanvas = document.getElementById('starCanvas');
+    const starCtx = starCanvas.getContext('2d');
+    const fwCanvas = document.getElementById('fireworksCanvas');
+    const fwCtx = fwCanvas.getContext('2d');
+    const petCanvas = document.getElementById('petalsCanvas');
+    const petCtx = petCanvas.getContext('2d');
+
+    function resize() {
+      [starCanvas,fwCanvas,petCanvas].forEach(c=>{c.width=window.innerWidth;c.height=window.innerHeight});
+    }
+    window.addEventListener('resize',resize);
+    resize();
+
+    // --- Stars ---
+    class Star{constructor(){this.reset()}reset(){this.x=Math.random()*starCanvas.width;this.y=Math.random()*starCanvas.height;this.size=Math.random()*1.8+0.3;this.max=this.size+Math.random()*2;this.opacity=Math.random()*0.6+0.2;this.speed=Math.random()*0.03+0.005;this.growing=Math.random()>.5;this.colorR=255;this.colorG=Math.floor(Math.random()*100)+155;this.colorB=Math.floor(Math.random()*155)+100}update(){if(this.growing){this.size+=this.speed;if(this.size>=this.max)this.growing=false}else{this.size-=this.speed;if(this.size<=0.3)this.growing=true}if(Math.random()<.01){this.colorG=Math.floor(Math.random()*100)+155;this.colorB=Math.floor(Math.random()*155)+100}if(Math.random()<.001)this.reset()}draw(){const g=starCtx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.size*10);g.addColorStop(0,`rgba(${this.colorR},${this.colorG},${this.colorB},${this.opacity})`);g.addColorStop(1,'rgba(255,255,255,0)');starCtx.fillStyle=g;starCtx.beginPath();starCtx.arc(this.x,this.y,this.size*10,0,Math.PI*2);starCtx.fill();starCtx.fillStyle=`rgba(${this.colorR},${this.colorG},${this.colorB},${this.opacity})`;starCtx.beginPath();starCtx.arc(this.x,this.y,this.size,0,Math.PI*2);starCtx.fill()}}
+    const stars=Array.from({length:140},()=>new Star());
+
+    // --- Petals ---
+    class Petal{constructor(){this.reset()}reset(){this.x=Math.random()*petCanvas.width;this.y=-20;this.size=Math.random()*18+6;this.speedY=Math.random()*1.2+0.4;this.speedX=Math.random()*2-1;this.rotation=Math.random()*360;this.rotSpeed=Math.random()*2-1;this.opacity=Math.random()*0.5+0.4;this.colorR=Math.floor(Math.random()*55)+200;this.colorG=Math.floor(Math.random()*50);this.colorB=Math.floor(Math.random()*80)+50}update(){this.y+=this.speedY;this.x+=Math.sin(this.y*0.01)+this.speedX;this.rotation+=this.rotSpeed;if(this.y>petCanvas.height)this.reset()}draw(){petCtx.save();petCtx.translate(this.x,this.y);petCtx.rotate(this.rotation*Math.PI/180);petCtx.beginPath();petCtx.moveTo(0,0);petCtx.bezierCurveTo(this.size/2,-this.size/4,this.size,-this.size/2,0,-this.size);petCtx.bezierCurveTo(-this.size,-this.size/2,-this.size/2,-this.size/4,0,0);const grad=petCtx.createLinearGradient(0,0,0,-this.size);grad.addColorStop(0,`rgba(${this.colorR},${this.colorG},${this.colorB},${this.opacity})`);grad.addColorStop(1,`rgba(${this.colorR-30},${this.colorG},${this.colorB+20},${this.opacity*0.7})`);petCtx.fillStyle=grad;petCtx.fill();petCtx.restore()}}
+    const petals=Array.from({length:30},()=>new Petal());
+
+    // --- Fireworks particles ---
+    class Particle{constructor(x,y,color){this.x=x;this.y=y;this.color=color;this.r=Math.random()*3+1;this.v={x:(Math.random()-.5)*8,y:(Math.random()-.5)*8};this.g=0.04;this.f=0.98;this.opacity=1;this.life=Math.random()*60+60;this.rem=this.life}update(){this.v.x*=this.f;this.v.y*=this.f;this.v.y+=this.g;this.x+=this.v.x;this.y+=this.v.y;this.rem--;this.opacity=this.rem/this.life}draw(ctx){ctx.save();ctx.globalAlpha=this.opacity;ctx.fillStyle=this.color;ctx.beginPath();ctx.arc(this.x,this.y,this.r,0,Math.PI*2);ctx.fill();ctx.restore()}}
+    const fireworkShells=[];
+
+    function animate(){
+      starCtx.clearRect(0,0,starCanvas.width,starCanvas.height);
+      fwCtx.clearRect(0,0,fwCanvas.width,fwCanvas.height);
+      petCtx.clearRect(0,0,petCanvas.width,petCanvas.height);
+
+      stars.forEach(s=>{s.update();s.draw()});
+      petals.forEach(p=>{p.update();p.draw()});
+
+      for(let i=fireworkShells.length-1;i>=0;i--){const fw=fireworkShells[i];fw.particles.forEach(p=>{p.update();p.draw(fwCtx)});if(fw.particles.every(p=>p.rem<=0)){fireworkShells.splice(i,1)}}
+
+      requestAnimationFrame(animate);
+    }
+    animate();
+
+    // --- Create random fireworks ---
+    function launchFirework(x,y,count=40){const hue=Math.floor(Math.random()*360);const particles=Array.from({length:count},()=>new Particle(x,y,`hsl(${hue+Math.random()*30-15} 100% 60%)`));fireworkShells.push({particles})}
+
+    // --- Buttons ---
+    const celebrateBtn=document.getElementById('celebrate');
+    celebrateBtn.addEventListener('click',()=>{
+      // bursts across the screen
+      for(let i=0;i<9;i++){setTimeout(()=>{launchFirework(Math.random()*window.innerWidth,Math.random()*window.innerHeight*0.7,60)},i*180)}
+      // hearts animation
+      spawnHearts();
+      // text glow
+      gsap.fromTo('#title',{scale:1},{scale:1.06,duration:.4,yoyo:true,repeat:3,ease:'sine.inOut'})
+    });
+
+    // Cake page toggle
+    const cakeBtn=document.getElementById('cakeBtn');
+    const cakePage=document.getElementById('cakePage');
+    const backBtn=document.getElementById('backBtn');
+    cakeBtn.addEventListener('click',()=>{cakePage.classList.add('show');cakePage.setAttribute('aria-hidden','false')});
+    backBtn.addEventListener('click',()=>{cakePage.classList.remove('show');cakePage.setAttribute('aria-hidden','true')});
+
+    // Blow candles logic
+    const blowBtn=document.getElementById('blowBtn');
+    const flames=document.querySelectorAll('.flame');
+    blowBtn.addEventListener('click',()=>{
+      // blow animation: scale flames down and hide, show confetti fireworks
+      flames.forEach((f,i)=>{gsap.to(f,{scale:0,duration:.6,opacity:0,delay:i*0.08,ease:'power2.out'})});
+      // celebrate with fireworks and petals
+      for(let i=0;i<8;i++){setTimeout(()=>launchFirework(window.innerWidth/2+ (Math.random()-0.5)*200,window.innerHeight/2 - 50 + (Math.random()-0.5)*200,80),i*160)}
+      // small text change
+      gsap.to('.cake h2',{text:"Make a wish, MUNA!",duration:0.6,delay:.3})
+    });
+
+    // --- Hearts spawn ---
+    const heartsContainer=document.getElementById('hearts');
+    function spawnHearts(){for(let i=0;i<18;i++){const el=document.createElement('div');el.className='heart';el.style.left=(10+Math.random()*80)+'%';el.style.top=(60+Math.random()*30)+'%';el.innerHTML=`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z" fill="#ff3e8d"/></svg>`;heartsContainer.appendChild(el);gsap.to(el,{opacity:1,scale:1,duration:.6,delay:Math.random()*0.3});const rise=100+Math.random()*300;gsap.to(el,{y:-rise,rotation:(Math.random()*60-30),duration:3+Math.random()*2,ease:'power1.out',onComplete:()=>el.remove()})}}
+
+    // --- gentle auto effects on load ---
+    gsap.fromTo('#title',{y:20,opacity:0,scale:0.92},{y:0,opacity:1,scale:1,duration:1.2,ease:'power3.out'});
+    gsap.fromTo('.sub',{opacity:0,y:20},{opacity:1,y:0,duration:1.2,delay:.25});
+    gsap.fromTo('.controls',{y:40,opacity:0},{y:0,opacity:1,duration:1,delay:.5});
+
+  </script></body>
+  </html>
